@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideNow | Book Your Ride</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Top Navbar -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-title">Ride<span class="brand-accent">Now</span></span>
+      </div>
+
+      <nav id="main-nav" class="top-nav hidden">
+        <button class="nav-link" data-nav="home" type="button">Home</button>
+        <button class="nav-link active" data-nav="book" type="button">Book a ride</button>
+        <button class="nav-link" data-nav="rides" type="button">My rides</button>
+        <button class="nav-link hidden" id="nav-driver-btn" data-nav="driver" type="button">Driver</button>
+        <button class="nav-link hidden" id="nav-admin-btn" data-nav="admin" type="button">Admin</button>
+      </nav>
+
+      <div id="topbar-user-area" class="topbar-user-area hidden">
+        <div class="user-role-badge" id="user-role-badge">
+          <div class="user-name" id="header-user-name">User</div>
+          <div class="user-meta" id="header-user-meta">🧑 Passenger</div>
+        </div>
+        <button id="logout-btn" class="btn btn-danger btn-sm" type="button">Logout</button>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <main class="main-container">
+      <!-- Auth View -->
+      <section id="auth-view" class="auth-view">
+        <div class="hero-panel card">
+          <span class="pill-badge">🇮🇳 Operating Exclusively Across India</span>
+          <h2>Fast, Reliable Rides Across Every Indian City</h2>
+          <p class="muted-text">
+            Book a Car, Bike, or Auto with Leaflet maps navigation, instant per-km fare estimation,
+            OTP-verified trips, live tracking, and digital or cash payments.
+          </p>
+          <div class="feature-grid">
+            <div class="mini-card">
+              <span class="mini-icon">📍</span>
+              <div>
+                <strong>India-Only Routes</strong>
+                <p>Both pickup & drop must be within India.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <span class="mini-icon">🗺️</span>
+              <div>
+                <strong>Leaflet Navigation</strong>
+                <p>Interactive maps & live OSRM routing.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <span class="mini-icon">🚗</span>
+              <div>
+                <strong>Car, Bike & Auto</strong>
+                <p>Instant driver matching & verified profiles.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <span class="mini-icon">💳</span>
+              <div>
+                <strong>Cash, UPI & Card</strong>
+                <p>Driver cash confirmation adds to daily wallet.</p>
+              </div>
+            </div>
+          </div>
+          <div class="demo-box">
+            <strong>Default Admin Login:</strong>
+            <code>admin@ridenow.in</code> / <code>Admin@123</code>
+          </div>
+        </div>
+
+        <div class="auth-panel card">
+          <div class="tab-switch">
+            <button id="show-login-tab" class="tab-btn active" type="button">Login</button>
+            <button id="show-register-tab" class="tab-btn" type="button">Register</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form" class="form-stack">
+            <h3>Welcome Back</h3>
+            <label>
+              Email Address
+              <input type="email" id="login-email" placeholder="you@example.in" required />
+            </label>
+            <label>
+              Password
+              <input type="password" id="login-password" placeholder="Enter password" required />
+            </label>
+            <button type="submit" class="btn btn-primary btn-block">Login to RideNow</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="form-stack hidden">
+            <h3>Create Account</h3>
+            <label>
+              Register As
+              <select id="reg-role">
+                <option value="passenger">🧑 Passenger</option>
+                <option value="driver">🚗 Driver</option>
+              </select>
+            </label>
+            <label>
+              Full Name
+              <input type="text" id="reg-name" placeholder="e.g., Ashok Kumar" required />
+            </label>
+            <div class="grid-2">
+              <label>
+                Email
+                <input type="email" id="reg-email" placeholder="ashok@example.in" required />
+              </label>
+              <label>
+                Phone Number
+                <input type="tel" id="reg-phone" placeholder="9876543210" required />
+              </label>
+            </div>
+            <label>
+              Password (min 6 chars)
+              <input type="password" id="reg-password" placeholder="Create password" required minlength="6" />
+            </label>
+
+            <div id="driver-reg-fields" class="driver-extra hidden">
+              <h4>Vehicle & License Details</h4>
+              <div class="grid-2">
+                <label>
+                  Vehicle Type
+                  <select id="reg-vehicle-type">
+                    <option value="car">🚗 Car</option>
+                    <option value="bike">🏍️ Bike</option>
+                    <option value="auto">🛺 Auto</option>
+                  </select>
+                </label>
+                <label>
+                  Vehicle Model
+                  <input type="text" id="reg-vehicle-model" placeholder="e.g., Maruti Dzire" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Vehicle Number
+                  <input type="text" id="reg-vehicle-number" placeholder="e.g., TS09AB1234" />
+                </label>
+                <label>
+                  Driving License No.
+                  <input type="text" id="reg-license-number" placeholder="e.g., TS0920200012345" />
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create RideNow Account</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Passenger Home View -->
+      <section id="passenger-home-view" class="centered-card-wrap hidden">
+        <div class="card booking-card">
+          <span class="pill-badge">🇮🇳 RideNow India</span>
+          <h2 class="section-heading">Welcome to RideNow</h2>
+          <p class="muted-text">
+            Choose where you want to go across India. We validate pickup & drop within India, calculate
+            live road distance on Leaflet Maps, and connect you with verified Car, Bike, and Auto drivers.
+          </p>
+          <div class="feature-grid">
+            <div class="mini-card">
+              <span class="mini-icon">🚕</span>
+              <div>
+                <strong>Book a Ride</strong>
+                <p>Search pickup & destination on Leaflet Maps.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <span class="mini-icon">🛰️</span>
+              <div>
+                <strong>Track Live</strong>
+                <p>View driver details, OTP, and live route.</p>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row mt-20">
+            <button class="btn btn-teal" id="home-go-book" type="button">Book a ride</button>
+            <button class="btn btn-dark" id="home-go-rides" type="button">My rides</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Passenger Book a Ride View (Matches Reference Layout) -->
+      <section id="passenger-book-view" class="centered-card-wrap hidden">
+        <div class="card booking-card">
+          <h2 class="booking-title">Book a ride</h2>
+          <p class="booking-subtitle">
+            Enter your pickup and destination. Search both locations on the map to calculate the route.
+          </p>
+
+          <form id="book-ride-form" class="form-stack">
+            <label>
+              Pickup location
+              <input
+                type="text"
+                id="pickup-address"
+                placeholder="e.g. Ameerpet, Hyderabad"
+                required
+              />
+            </label>
+
+            <label>
+              Drop location
+              <input
+                type="text"
+                id="drop-address"
+                placeholder="e.g. Hitech City, Hyderabad"
+                required
+              />
+            </label>
+
+            <div class="map-search-actions">
+              <button type="button" id="find-pickup-map-btn" class="btn btn-teal">
+                Find Pickup on Map
+              </button>
+              <button type="button" id="find-drop-map-btn" class="btn btn-teal">
+                Find Destination on Map
+              </button>
+              <button type="button" id="map-locate-me" class="btn btn-secondary btn-sm">
+                📡 My GPS
+              </button>
+            </div>
+
+            <div class="preset-row">
+              <span class="muted-label">Quick India Routes:</span>
+              <button type="button" class="chip-btn" data-pickup="Ameerpet, Hyderabad" data-drop="Hitech City, Hyderabad">Hyderabad</button>
+              <button type="button" class="chip-btn" data-pickup="Kadapa, Andhra Pradesh" data-drop="Rajampeta, Andhra Pradesh">Kadapa → Rajampeta</button>
+              <button type="button" class="chip-btn" data-pickup="Rayachoty, Andhra Pradesh" data-drop="Nellore, Andhra Pradesh">Rayachoty → Nellore</button>
+              <button type="button" class="chip-btn" data-pickup="Indiranagar, Bengaluru" data-drop="MG Road, Bengaluru">Bengaluru</button>
+            </div>
+
+            <div id="passenger-booking-map" class="leaflet-map-box"></div>
+
+            <div id="route-status-banner" class="soft-info-banner">
+              Select pickup and destination to see your route.
+            </div>
+
+            <div class="grid-2">
+              <label>
+                Distance (km)
+                <input
+                  type="text"
+                  id="booking-distance-km"
+                  placeholder="Auto-calculated km"
+                  readonly
+                />
+              </label>
+              <label>
+                Vehicle type
+                <select id="booking-vehicle-type" required>
+                  <option value="">Select your vehicle type</option>
+                  <option value="bike">🏍️ Bike</option>
+                  <option value="auto">🛺 Auto</option>
+                  <option value="car">🚗 Car</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              Payment method
+              <select id="ride-payment-method">
+                <option value="cash">Cash</option>
+                <option value="upi">UPI</option>
+                <option value="card">Card</option>
+              </select>
+            </label>
+
+            <div id="estimate-banner" class="soft-info-banner">
+              Fare estimate will appear here.
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="estimate-btn" class="btn btn-teal">
+                Estimate fare
+              </button>
+              <button type="submit" class="btn btn-dark">
+                Confirm booking
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Passenger My Rides View (Active Tracking + Driver Details + History) -->
+      <section id="passenger-rides-view" class="dashboard-view hidden">
+        <div class="centered-card-wrap">
+          <div class="card booking-card">
+            <div class="card-header">
+              <h3>🛰️ Active Ride & Live Tracking</h3>
+              <button id="passenger-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+            </div>
+            <div id="passenger-active-ride" class="empty-state">
+              No active ride right now. Book a ride across India to track it live here.
+            </div>
+
+            <div class="card-header mt-20">
+              <h3>📜 My Ride History</h3>
+            </div>
+            <div id="passenger-ride-history" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Driver Dashboard -->
+      <section id="driver-view" class="dashboard-view hidden">
+        <div class="card driver-status-bar">
+          <div class="driver-status-left">
+            <div>
+              <h3>Driver Control Center</h3>
+              <p class="muted-text" id="driver-approval-text">Checking approval status...</p>
+            </div>
+          </div>
+          <div class="driver-toggle-wrap">
+            <span id="driver-availability-label" class="status-pill status-offline">Offline</span>
+            <label class="switch">
+              <input type="checkbox" id="driver-availability-toggle" />
+              <span class="slider"></span>
+            </label>
+            <button id="driver-refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid mt-20">
+          <div class="card kpi-card">
+            <span class="kpi-label">Today's Income</span>
+            <strong class="kpi-value" id="driver-today-income">₹0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Wallet Balance</span>
+            <strong class="kpi-value" id="driver-wallet-balance">₹0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Completed Trips</span>
+            <strong class="kpi-value" id="driver-total-trips">0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Driver Rating</span>
+            <strong class="kpi-value" id="driver-rating-avg">★ 5.0</strong>
+          </div>
+        </div>
+
+        <div class="dashboard-grid mt-20">
+          <div class="card">
+            <div class="card-header">
+              <h3>🔔 Available Rides</h3>
+              <span class="pill-badge" id="driver-vehicle-filter-badge">Car</span>
+            </div>
+            <div id="driver-available-rides" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>🧭 Current Active Trip</h3>
+            </div>
+            <div id="driver-active-ride" class="empty-state">
+              No active trip. Go Online and accept a ride request from the left panel.
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid mt-20">
+          <div class="card">
+            <div class="card-header">
+              <h3>🪪 Driver Profile & Vehicle</h3>
+            </div>
+            <form id="driver-profile-form" class="form-stack">
+              <div class="grid-2">
+                <label>
+                  Vehicle Type
+                  <select id="drv-vehicle-type">
+                    <option value="car">🚗 Car</option>
+                    <option value="bike">🏍️ Bike</option>
+                    <option value="auto">🛺 Auto</option>
+                  </select>
+                </label>
+                <label>
+                  Vehicle Model
+                  <input type="text" id="drv-vehicle-model" required />
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Vehicle Number
+                  <input type="text" id="drv-vehicle-number" required />
+                </label>
+                <label>
+                  License Number
+                  <input type="text" id="drv-license-number" required />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Vehicle Profile</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>📜 Driver Ride History</h3>
+            </div>
+            <div id="driver-ride-history" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Dashboard -->
+      <section id="admin-view" class="dashboard-view hidden">
+        <div class="kpi-grid" id="admin-kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Total Users</span>
+            <strong class="kpi-value" id="adm-total-users">0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Driver Accounts</span>
+            <strong class="kpi-value" id="adm-total-drivers">0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Pending Drivers</span>
+            <strong class="kpi-value" id="adm-pending-drivers">0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Total Rides</span>
+            <strong class="kpi-value" id="adm-total-rides">0</strong>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Settled Revenue</span>
+            <strong class="kpi-value" id="adm-total-revenue">₹0</strong>
+          </div>
+        </div>
+
+        <div class="admin-nav-buttons mt-20">
+          <button class="btn btn-primary admin-tab-btn active" data-tab="drivers" type="button">
+            🚕 Manage Driver Accounts
+          </button>
+          <button class="btn btn-secondary admin-tab-btn" data-tab="fares" type="button">
+            💰 Fare Rates Per Km
+          </button>
+          <button class="btn btn-secondary admin-tab-btn" data-tab="users" type="button">
+            👥 Manage Users
+          </button>
+          <button class="btn btn-secondary admin-tab-btn" data-tab="rides" type="button">
+            🗺️ All India Rides
+          </button>
+          <button id="admin-refresh-btn" class="btn btn-secondary" type="button">🔄 Refresh</button>
+        </div>
+
+        <div id="admin-tab-drivers" class="card mt-20 admin-tab-panel">
+          <div class="card-header">
+            <h3>🚕 Driver Account Management</h3>
+            <div class="filter-group">
+              <button class="chip-btn active" data-drv-filter="all" type="button">All</button>
+              <button class="chip-btn" data-drv-filter="pending" type="button">Pending</button>
+              <button class="chip-btn" data-drv-filter="approved" type="button">Approved</button>
+              <button class="chip-btn" data-drv-filter="suspended" type="button">Suspended</button>
+            </div>
+          </div>
+          <div id="admin-drivers-list" class="list-stack"></div>
+        </div>
+
+        <div id="admin-tab-fares" class="card mt-20 admin-tab-panel hidden">
+          <div class="card-header">
+            <h3>💰 Configure Fare Rates Per Km (Car, Bike & Auto)</h3>
+          </div>
+          <div id="admin-fares-grid" class="fares-grid"></div>
+        </div>
+
+        <div id="admin-tab-users" class="card mt-20 admin-tab-panel hidden">
+          <div class="card-header">
+            <h3>👥 Registered Users</h3>
+          </div>
+          <div id="admin-users-list" class="list-stack"></div>
+        </div>
+
+        <div id="admin-tab-rides" class="card mt-20 admin-tab-panel hidden">
+          <div class="card-header">
+            <h3>🗺️ All Rides</h3>
+          </div>
+          <div id="admin-rides-list" class="list-stack"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cash Payment Confirmation Popup Modal (Driver) -->
+  <div id="cash-modal" class="modal-backdrop hidden">
+    <div class="modal-card card">
+      <h3>💵 Cash Payment Confirmation</h3>
+      <p id="cash-modal-desc" class="muted-text">
+        Confirm that you have collected the cash fare from the passenger.
+      </p>
+      <div class="cash-amount-box">
+        <span>Collectable Cash Fare</span>
+        <strong id="cash-modal-amount">₹0</strong>
+      </div>
+      <div class="modal-actions">
+        <button id="cash-modal-cancel" class="btn btn-secondary" type="button">Later</button>
+        <button id="cash-modal-confirm" class="btn btn-success" type="button">
+          ✅ Payment Done — Add to Today's Earnings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="/app.js"></script>
+</body>
+</html>
